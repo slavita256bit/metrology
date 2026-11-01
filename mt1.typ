@@ -38,11 +38,19 @@
 #set text(font: "Times New Roman", size: 14pt, lang: "ru")
 #show math.equation: set text(font: "STIX Two Math", size: 14pt)
 
+// Локальная настройка интервала титульника без изменения общего пакета.
+#let metrology-title(..args) = {
+  set text(top-edge: 11.2pt, bottom-edge: -2.8pt)
+  show par: set par(leading: 4pt)
+  let title = custom-title-template.from-module(report-title-template)
+  title(..args)
+}
+
 #show: gost.with(
-  title-template: custom-title-template.from-module(report-title-template),
+  title-template: metrology-title,
   faculty: "Факультет информационной безопасности",
   department: "Кафедра информационно-измерительных систем",
-  discipline: "Метрология, стандартизация и сертификация\nв информационных технологиях",
+  discipline: "Метрология, стандартизация и сертификация\n(в информационных технологиях)",
   work: (
     type: "ОТЧЕТ",
     number: "к практическому занятию №1",
@@ -59,16 +67,53 @@
 #show "<<": "«"
 #show ">>": "»"
 
-#set par(spacing: 0.8em)
+// СТП 01–2024, п. 2.1.1 и приложение Л: строка 18 пт,
+// красная строка 12,5 мм, без дополнительного интервала между абзацами.
+// Явная высота строки исключает зависимость интервала от метрик шрифта.
+#set text(top-edge: 11.2pt, bottom-edge: -2.8pt, overhang: false)
+#set par(
+  leading: 4pt,
+  spacing: 4pt,
+  first-line-indent: (amount: 1.25cm, all: true),
+  justify: true,
+)
+#set page(
+  margin: (left: 30mm, right: 15mm, top: 20mm, bottom: 20mm),
+)
 
-// Центрирование нестрого нумерованных заголовков
-#show heading: it => {
-  if it.numbering == none {
-    set align(center)
-    it
-  } else {
-    it
+// Приложение Л: маркер/номер с красной строки, продолжение — от поля.
+// Отображаем каждый элемент обычным абзацем без висячего отступа.
+#show list: it => {
+  for item in it.children {
+    par()[– #item.body]
   }
+}
+#show enum: it => {
+  for (index, item) in it.children.enumerate() {
+    par()[#(str((if it.start == auto { 1 } else { it.start }) + index) + ".") #item.body]
+  }
+}
+
+// Собственное отображение заголовков исключает левую подкладку пакета
+// у ненумерованных разделов. Пустая строка до/после — 18 пт.
+#show heading: it => context {
+  set par(first-line-indent: 0pt, justify: false)
+  set text(weight: "bold", hyphenate: false)
+  block(width: 100%, above: 22pt, below: 22pt, sticky: true)[
+    #if it.numbering == none {
+      align(center, it.body)
+    } else {
+      pad(left: 1.25cm)[#counter(heading).display(it.numbering) #it.body]
+    }
+  ]
+}
+
+#show figure.where(kind: table): set par(justify: false, first-line-indent: 0pt)
+
+// Подзаголовки ТЗ: отдельный блок с одной пустой строкой до и после.
+#let requirement-heading(body) = {
+  set text(weight: "bold", hyphenate: false)
+  block(width: 100%, above: 22pt, below: 22pt, sticky: true)[#pad(left: 1.25cm)[#body]]
 }
 
 // =========================================================================
@@ -157,7 +202,8 @@
       *ЗАКАЗЧИК:* \
       #var-client-org \
       УНП: #var-client-unp \
-      р/с~#var-client-account \
+      р/с: \
+      #var-client-account \
       в ОАО «Белинвестбанк», БИК~BLBBBY2X \
       г. Минск, ул. К. Маркса, д. 38 \
       \
@@ -170,7 +216,8 @@
       *ПОДРЯДЧИК:* \
       #var-contractor-org \
       УНП: #var-contractor-unp \
-      р/с~#var-contractor-account \
+      р/с: \
+      #var-contractor-account \
       в ОАО «Белагропромбанк», БИК~BAPBBY2X \
       г. Минск, пр-т Независимости, д. 10 \
       \
@@ -194,15 +241,18 @@
 
 #heading(numbering:none)[ТЕХНИЧЕСКОЕ ЗАДАНИЕ \ на разработку программного средства]
 
-*1. Назначение системы* \
+#requirement-heading("1. Назначение системы")
+
 Система АСУ «ГИК-Учёт» предназначена для автоматизации учета корпоративных решений, анонимной обработки электронных голосов акционеров и подведения итогов голосования с использованием децентрализованной инфраструктуры.
 
-*2. Функциональные требования* \
+#requirement-heading("2. Функциональные требования")
+
 - Авторизация сотрудников с использованием многофакторной аутентификации.
 - Запись каждого голоса в виде неизменяемой транзакции в смарт-контракт корпоративной блокчейн-сети.
 - Автоматический подсчет голосов в реальном времени с выводом метрик на дашборд.
 
-*3. Требования к стандартизации и информационной безопасности* \
+#requirement-heading("3. Требования к стандартизации и информационной безопасности")
+
 - База данных должна базироваться на технологии распределенного реестра (DLT) для исключения возможности фальсификации (подмены или удаления) записей задним числом.
 - При реализации алгоритмов асимметричного шифрования и электронной цифровой подписи Подрядчик обязан руководствоваться требованиями национального стандарта СТБ 34.101.27–2022.
 - Защита от несанкционированного доступа из внешних сетей и обеспечение отказоустойчивости системы.
