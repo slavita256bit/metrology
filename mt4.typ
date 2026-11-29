@@ -1,5 +1,6 @@
 // typst compile --root .. mt4.typ mt4.pdf
 #import "bsuir-core/lib.typ": appendices, appendix, stp, title-page
+#import "bsuir-core/src/block-schemes/lib.typ" as flow
 
 #show: stp.with(
   numbering: "global",
@@ -19,8 +20,8 @@
 #let vocabulary = eta-1 + eta-2
 #let length = n-1 + n-2
 #let volume = length * calc.log(vocabulary, base: 2)
-#let edges = 10
-#let vertices = 9
+#let edges = 13
+#let vertices = 12
 #let components = 1
 #let complexity = edges - vertices + 2 * components
 #let p-count = 2
@@ -28,12 +29,9 @@
 #let c-count = 4
 #let t-count = 0
 #let chapin = p-count + 2 * m-count + 3 * c-count + 0.5 * t-count
-// Данные для функции cube_special_only.
-#let comparison-vocabulary = 3 + 3
-#let comparison-length = 3 + 3
-#let comparison-volume = comparison-length * calc.log(comparison-vocabulary, base: 2)
-#let comparison-complexity = 0 + 1
-#let comparison-chapin = 1 + 2 * 0 + 3 * 0 + 0.5 * 0
+#let volume-min = 20
+#let volume-max = 1000
+#let complexity-max = 10
 #let decimal(value) = str(calc.round(value, digits: 2)).replace(".", ",")
 
 #title-page(
@@ -56,11 +54,11 @@
 
 Функция cube\_contains из проекта rots\_algorithm проверяет покрытие булевых кубов. Например, куб 1x0 покрывает 110 и 100, поскольку x допускает оба значения.
 
-В поле value на каждую из n позиций отведена пара битов. Коды 00, 01 и 10 обозначают 0, 1 и x соответственно. Маски выбирают старший и младший биты этих пар.
+// В поле value на каждую из n позиций отведена пара битов. Коды 00, 01 и 10 обозначают 0, 1 и x соответственно. Маски выбирают старший и младший биты этих пар.
 
 Анализируемый фрагмент занимает 15 строк вместе с пустыми строками. Исходный код функции, структура куба и вспомогательные функции приведены в приложении А.
 
-Сначала функция проверяет, есть ли в b символ x там, где в a задано конкретное значение. Затем сравнивает значения в позициях, фиксированных в a. При обоих сравнениях предполагаются кубы одинаковой длины, составленные из 0, 1 и x.
+// Сначала функция проверяет, есть ли в b символ x там, где в a задано конкретное значение. Затем сравнивает значения в позициях, фиксированных в a. При обоих сравнениях предполагаются кубы одинаковой длины, составленные из 0, 1 и x.
 
 = Метрики Холстеда
 
@@ -89,24 +87,11 @@ $ V = N log_2 eta = #length log_2 #vocabulary approx #decimal(volume). $
 
 = Метрика Маккейба
 
-На рисунке 1 показан граф потока управления. Последовательные вычисления без ветвлений объединены в вершины 2 и 5. Все операторы возврата ведут в общую вершину выхода.
-
-#figure(
-  image("images/pz4/cfg.svg", width: 120mm, alt: "Граф с двумя условными вершинами и тремя путями от входа до выхода"),
-  caption: [Граф потока управления функции],
-)
+Детализированная схема функции приведена в приложении Б. В расчетном графе каждый оператор представлен отдельной вершиной, все возвраты ведут к общей вершине выхода.
 
 В графе #edges дуг, #vertices вершин и одна компонента связности. Цикломатическая сложность равна
 
 $ Z(G) = e - nu + 2p = #edges - #vertices + 2 dot #components = #complexity. $
-
-Для трех независимых путей можно взять следующие пары кубов:
-
-- a = 110, b = 1x0 -- первое условие истинно
-- a = 1x0, b = 111 -- второе условие истинно
-- a = 1x0, b = 110 -- оба условия ложны, покрытие есть
-
-#pagebreak()
 
 = Метрика Чепина
 
@@ -131,7 +116,9 @@ $ Q = p + 2m + 3c + 0.5t = #p-count + 2 dot #m-count + 3 dot #c-count + 0.5 dot 
 
 = Сравнение результатов
 
-Для сравнения использована функция cube\_special\_only из того же файла. При одинаковых правилах подсчета для нее $V = #comparison-length log_2 #comparison-vocabulary approx #decimal(comparison-volume)$, $Z(G) = #comparison-complexity$ и $Q = #comparison-chapin$. У cube\_contains все три значения выше. Она выполняет больше операций, содержит две проверки и использует четыре управляющие переменные.
+Объем Холстеда #decimal(volume) входит в рекомендуемый диапазон от #volume-min до #volume-max для отдельной функции. Цикломатическая сложность #complexity ниже рекомендуемого предела #complexity-max.
+
+В методичке для метрики Чепина числовой порог не задан. Из #chapin единиц #((3 * c-count)) приходятся на управляющие переменные.
 
 #heading(numbering: none)[ВЫВОДЫ]
 
@@ -180,3 +167,37 @@ ull cube_default_only(Cube cube) {
 }", block: true, lang: "c"),
   caption: [Проверка покрытия одного куба другим],
 )
+
+#appendix[Схема алгоритма функции cube\_contains]
+
+#let start = flow.terminal(82mm, 5mm, [Начало])
+#let a = flow.predefined(82mm, 24mm, [#text("special_a") = \ ф. #text("cube_special_only(a)")])
+#let b = flow.predefined(82mm, 48mm, [#text("special_b") = \ ф. #text("cube_special_only(b)")])
+#let check1 = flow.decision(82mm, 72mm, [#text(size: 6.7pt)[#text("(special_a | special_b)") \ != #text("special_a")]])
+#let fail1 = flow.process(22mm, 96mm, [return false])
+#let mask-node = flow.process(82mm, 96mm, [#text(size: 7pt)[mask = (special\_a ^ \ SPECIAL\_MASK) >> 1]])
+#let da = flow.predefined(82mm, 120mm, [#text(size: 7pt)[default\_a = ф. \ #text("cube_default_only(a)") \ & mask]])
+#let db = flow.predefined(82mm, 144mm, [#text(size: 7pt)[default\_b = ф. \ #text("cube_default_only(b)") \ & mask]])
+#let check2 = flow.decision(82mm, 168mm, [#text(size: 6.7pt)[#text("(default_a ^ default_b)") \ != 0ull]])
+#let fail2 = flow.process(47mm, 192mm, [return false])
+#let pass = flow.process(117mm, 192mm, [return true])
+#let finish = flow.terminal(82mm, 215mm, [Конец])
+
+#align(center, flow.scheme(
+  width: 164mm, height: 221mm, font: "Times New Roman", text-size: 8pt,
+  start, a, b, check1, fail1, mask-node, da, db, check2, fail2, pass, finish,
+  flow.link(start, a), flow.link(a, b), flow.link(b, check1),
+  flow.link(check1, fail1, from-side: "left", bend: "horizontal"),
+  flow.link(check1, mask-node), flow.link(mask-node, da), flow.link(da, db),
+  flow.link(db, check2),
+  flow.link(check2, fail2, from-side: "left", bend: "horizontal"),
+  flow.link(check2, pass, from-side: "right", bend: "horizontal"),
+  flow.route(flow.port(fail1, "bottom"), (22mm, 206mm), (82mm, 206mm), arrow: false),
+  flow.route(flow.port(fail2, "bottom"), (47mm, 206mm), arrow: false),
+  flow.route(flow.port(pass, "bottom"), (117mm, 206mm), (82mm, 206mm), arrow: false),
+  flow.route((82mm, 206mm), flow.port(finish, "top")),
+  flow.label(42mm, 66mm, [Да], width: 10mm),
+  flow.label(92mm, 80mm, [Нет], width: 11mm),
+  flow.label(54mm, 162mm, [Да], width: 10mm),
+  flow.label(110mm, 162mm, [Нет], width: 11mm),
+))

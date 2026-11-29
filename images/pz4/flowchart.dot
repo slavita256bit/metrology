@@ -1,0 +1,26 @@
+digraph {
+  graph [rankdir=TB, ranksep=0.19, nodesep=0.24, margin=0.03, bgcolor=transparent]
+  node [fontname="Times New Roman", fontsize=12, shape=box, margin="0.09,0.04", height=0.28]
+  edge [fontname="Times New Roman", fontsize=11, arrowsize=0.6]
+  start [shape=oval, label="Начало"]
+  a [label="special_a = cube_special_only(a)"]
+  b [label="special_b = cube_special_only(b)"]
+  c1 [shape=diamond, label="(special_a | special_b)\n!= special_a", width=2.3, height=0.65]
+  r1 [label="return false"]
+  mask [label="mask = (special_a ^ SPECIAL_MASK) >> 1"]
+  da [label="default_a = cube_default_only(a) & mask"]
+  db [label="default_b = cube_default_only(b) & mask"]
+  c2 [shape=diamond, label="(default_a ^ default_b)\n!= 0ull", width=2.3, height=0.65]
+  r2 [label="return false"]
+  r3 [label="return true"]
+  end [shape=oval, label="Конец"]
+  start -> a -> b -> c1
+  c1 -> r1 [label="Да"]
+  c1 -> mask [label="Нет"]
+  mask -> da -> db -> c2
+  c2 -> r2 [label="Да"]
+  c2 -> r3 [label="Нет"]
+  r1 -> end
+  r2 -> end
+  r3 -> end
+}
