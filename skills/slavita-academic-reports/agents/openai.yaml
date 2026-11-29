@@ -1,0 +1,4 @@
+interface:
+  display_name: "Slavita Academic Reports"
+  short_description: "Concise coursework reports with PDF and defense checks"
+  default_prompt: "Use $slavita-academic-reports to write or revise my report from the assignment, keep it easy to defend, and verify the final PDF."
