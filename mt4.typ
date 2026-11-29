@@ -171,13 +171,13 @@ ull cube_default_only(Cube cube) {
 #appendix[Схема алгоритма функции cube\_contains]
 
 #let start = flow.terminal(82mm, 5mm, [Начало])
-#let a = flow.predefined(82mm, 24mm, [#text("special_a") = \ ф. #text("cube_special_only(a)")])
-#let b = flow.predefined(82mm, 48mm, [#text("special_b") = \ ф. #text("cube_special_only(b)")])
+#let a = flow.predefined(82mm, 24mm, [#text("special_a") = \ #text("cube_special_only(a)")])
+#let b = flow.predefined(82mm, 48mm, [#text("special_b") = \ #text("cube_special_only(b)")])
 #let check1 = flow.decision(82mm, 72mm, [#text(size: 6.7pt)[#text("(special_a | special_b)") \ != #text("special_a")]])
 #let fail1 = flow.process(22mm, 96mm, [return false])
 #let mask-node = flow.process(82mm, 96mm, [#text(size: 7pt)[mask = (special\_a ^ \ SPECIAL\_MASK) >> 1]])
-#let da = flow.predefined(82mm, 120mm, [#text(size: 7pt)[default\_a = ф. \ #text("cube_default_only(a)") \ & mask]])
-#let db = flow.predefined(82mm, 144mm, [#text(size: 7pt)[default\_b = ф. \ #text("cube_default_only(b)") \ & mask]])
+#let da = flow.predefined(82mm, 120mm, [#text(size: 7pt)[default\_a = \ #text("cube_default_only(a)") \ & mask]])
+#let db = flow.predefined(82mm, 144mm, [#text(size: 7pt)[default\_b = \ #text("cube_default_only(b)") \ & mask]])
 #let check2 = flow.decision(82mm, 168mm, [#text(size: 6.7pt)[#text("(default_a ^ default_b)") \ != 0ull]])
 #let fail2 = flow.process(47mm, 192mm, [return false])
 #let pass = flow.process(117mm, 192mm, [return true])
